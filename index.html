@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>DeutschChat — Learn German with AI</title>
-  <meta name="description" content="AI-powered German tutor with audio, B1/B2 premium lessons and offline mode."/>
+  <meta name="description" content="AI-powered German tutor with audio pronunciation and speaking practice."/>
   <meta name="theme-color" content="#128C7E"/>
   <link rel="manifest" href="manifest.json"/>
   <link rel="stylesheet" href="src/style.css"/>
@@ -12,8 +12,8 @@
 <body>
 <div id="app" data-theme="light">
 
-  <!-- WELCOME -->
-  <div class="screen active" id="s-welcome">
+  <!-- SETUP (no login / no account) -->
+  <div class="screen active" id="s-setup">
     <svg width="88" height="88" viewBox="0 0 90 90" style="border-radius:22px;margin-bottom:14px">
       <rect width="90" height="90" rx="22" fill="#128C7E"/>
       <rect x="12" y="28" width="42" height="6" rx="3" fill="#25D366"/>
@@ -28,73 +28,25 @@
       <text x="68" y="67" font-size="13" font-weight="700" fill="#25D366" text-anchor="middle" font-family="Arial,sans-serif">DE</text>
     </svg>
     <div class="app-name">DeutschChat</div>
-    <div class="app-tag">AI German tutor &bull; Audio &bull; B1/B2 Premium</div>
-    <button class="btn-p" onclick="show('s-login')">Sign in</button>
-    <button class="btn-o" onclick="show('s-register')">Create account</button>
-    <div class="wfoot">&#128274; Secure &nbsp;&bull;&nbsp; &#127908; Audio &nbsp;&bull;&nbsp; &#127758; Offline mode</div>
-  </div>
+    <div class="app-tag">AI German tutor &bull; Audio &bull; Beginner friendly</div>
 
-  <!-- REGISTER -->
-  <div class="screen" id="s-register">
-    <div class="shdr"><button class="bk" onclick="show('s-welcome')">&#8592;</button><div class="stitle">Create account</div></div>
-    <div class="pb"><div class="pf" style="width:33%"></div></div>
-    <input class="fi" id="rn" type="text" placeholder="Full name"/>
-    <div class="pr"><input class="fi cc" id="rc" value="+254"/><input class="fi" id="rp" type="tel" placeholder="712 345 678" style="flex:1;margin:0"/></div>
-    <div class="err" id="re"></div>
-    <button class="btn-p" onclick="doReg()">Send verification code</button>
-    <div class="sw">Have an account? <span onclick="show('s-login')">Sign in</span></div>
-  </div>
-
-  <!-- OTP REG -->
-  <div class="screen" id="s-otp">
-    <div class="shdr"><button class="bk" onclick="show('s-register')">&#8592;</button><div class="stitle">Verify number</div></div>
-    <div class="pb"><div class="pf" style="width:66%"></div></div>
-    <div class="osub">Code sent to <strong id="on"></strong></div>
-    <div class="oboxes" id="orb"></div>
-    <div class="err" id="oe"></div>
-    <button class="btn-p" onclick="verOtp()">Verify &amp; continue</button>
-    <div class="dcode" id="dh"></div>
-  </div>
-
-  <!-- PROFILE -->
-  <div class="screen" id="s-profile">
-    <div class="stitle" style="font-size:18px;margin-bottom:6px">Almost there!</div>
-    <div class="osub" style="margin-bottom:16px">Personalise your learning</div>
-    <div class="pb"><div class="pf" style="width:90%"></div></div>
+    <input class="fi" id="su-name" type="text" placeholder="Your name (optional)"/>
     <label class="lbl">German level</label>
-    <select class="fi" id="rl">
+    <select class="fi" id="su-level">
       <option value="beginner">Beginner (A1)</option>
       <option value="elementary">Elementary (A2)</option>
-      <option value="intermediate" disabled>B1 — Premium &#9733;</option>
-      <option value="upper" disabled>B2 — Premium &#9733;</option>
+      <option value="intermediate">Intermediate (B1)</option>
+      <option value="upper">Upper (B2)</option>
     </select>
     <label class="lbl">Learning goal</label>
-    <select class="fi" id="rg">
+    <select class="fi" id="su-goal">
       <option value="travel">Travel in German-speaking countries</option>
       <option value="work">Work / business German</option>
       <option value="study">Academic studies</option>
       <option value="fun">Just for fun</option>
     </select>
-    <button class="btn-p" style="margin-top:14px" onclick="compProf()">Start learning</button>
-  </div>
-
-  <!-- LOGIN -->
-  <div class="screen" id="s-login">
-    <div class="shdr"><button class="bk" onclick="show('s-welcome')">&#8592;</button><div class="stitle">Sign in</div></div>
-    <div class="pr"><input class="fi cc" id="lc" value="+254"/><input class="fi" id="lp" type="tel" placeholder="712 345 678" style="flex:1;margin:0"/></div>
-    <div class="err" id="le"></div>
-    <button class="btn-p" onclick="doLogin()">Send code</button>
-    <div class="sw">No account? <span onclick="show('s-register')">Register</span></div>
-  </div>
-
-  <!-- LOGIN OTP -->
-  <div class="screen" id="s-login-otp">
-    <div class="shdr"><button class="bk" onclick="show('s-login')">&#8592;</button><div class="stitle">Enter code</div></div>
-    <div class="osub">Code sent to <strong id="ln"></strong></div>
-    <div class="oboxes" id="olb"></div>
-    <div class="err" id="loe"></div>
-    <button class="btn-p" onclick="verLoginOtp()">Sign in</button>
-    <div class="dcode" id="lh"></div>
+    <button class="btn-p" style="margin-top:14px" onclick="startLearning()">Start learning</button>
+    <div class="wfoot">&#128264; Audio &nbsp;&bull;&nbsp; &#127908; Speaking practice &nbsp;&bull;&nbsp; &#127769; Dark mode</div>
   </div>
 
   <!-- CHAT -->
@@ -110,13 +62,12 @@
         <text x="68" y="67" font-size="13" font-weight="700" fill="#25D366" text-anchor="middle" font-family="Arial,sans-serif">DE</text>
       </svg>
       <div class="tmeta">
-        <div class="tname">DeutschChat <span id="prb" class="prbadge" style="display:none">PREMIUM</span></div>
+        <div class="tname">DeutschChat</div>
         <div class="tsub" id="sl"><span class="odot" id="sdot"></span><span id="stxt">Klaus &bull; Online</span></div>
       </div>
       <div class="tacts">
         <button class="ttgl" onclick="toggleTheme()" aria-label="Toggle theme"></button>
-        <button class="tibtn" style="color:gold" onclick="showPM()" aria-label="Premium">&#9733;</button>
-        <button class="tibtn" onclick="signOut()" aria-label="Sign out" title="Sign out">&#8594;</button>
+        <button class="tibtn" onclick="resetProfile()" aria-label="Restart" title="Change profile">&#8635;</button>
       </div>
     </div>
     <div id="tstrip">
@@ -126,8 +77,8 @@
       <button class="tc" data-t="travel">Travel</button>
       <button class="tc" data-t="grammar">Grammar</button>
       <button class="tc" data-t="culture">Culture</button>
-      <button class="tc ptc" data-t="b1" data-pr="1">B1 &#9733;</button>
-      <button class="tc ptc" data-t="b2" data-pr="1">B2 &#9733;</button>
+      <button class="tc" data-t="b1">B1</button>
+      <button class="tc" data-t="b2">B2</button>
       <button class="tc" data-t="free">Free chat</button>
     </div>
     <div id="chat" role="log" aria-live="polite"></div>
@@ -136,48 +87,6 @@
       <button id="mic" aria-label="Speak">&#127908;</button>
       <textarea id="inp" placeholder="Schreib auf Deutsch oder Englisch..." rows="1"></textarea>
       <button id="snd" aria-label="Send">&#10148;</button>
-    </div>
-  </div>
-
-  <!-- PREMIUM MODAL -->
-  <div id="pmov" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:center;justify-content:center;border-radius:16px">
-    <div class="pmbox">
-      <button class="pmclose" onclick="hidePM()">&#10005;</button>
-      <svg width="52" height="52" viewBox="0 0 90 90" style="border-radius:13px;display:block;margin:0 auto 10px">
-        <rect width="90" height="90" rx="22" fill="#128C7E"/>
-        <rect x="12" y="28" width="42" height="6" rx="3" fill="#25D366"/>
-        <rect x="36" y="22" width="42" height="34" rx="8" fill="#fff" opacity=".95"/>
-        <rect x="42" y="30" width="24" height="4" rx="2" fill="#128C7E"/>
-        <circle cx="68" cy="62" r="14" fill="#075E54"/>
-        <text x="68" y="67" font-size="13" font-weight="700" fill="#25D366" text-anchor="middle" font-family="Arial,sans-serif">DE</text>
-      </svg>
-      <div class="pmtitle">DeutschChat Premium</div>
-      <div class="pmsub">Unlock B1 &amp; B2 &bull; Exam prep &bull; Business German</div>
-      <div class="feats">
-        &#10003; B1 &amp; B2 structured lessons<br>
-        &#10003; Goethe-Zertifikat &amp; TestDaF prep<br>
-        &#10003; Business &amp; professional German<br>
-        &#10003; Unlimited audio &amp; repeat-after-me<br>
-        &#10003; Offline premium lesson packs
-      </div>
-      <div class="pricetag"><span class="pamount">$1.00</span><span class="pnote">One-time unlock &bull; No subscription</span></div>
-      <div id="payform">
-        <input class="pfi" id="cn" type="text" placeholder="Name on card"/>
-        <input class="pfi" id="cnum" type="tel" maxlength="19" placeholder="Card number (4242 4242 4242 4242)"/>
-        <div style="display:flex;gap:8px">
-          <input class="pfi" id="cexp" type="tel" maxlength="5" placeholder="MM/YY" style="flex:1;margin:0"/>
-          <input class="pfi" id="ccvv" type="tel" maxlength="3" placeholder="CVV" style="flex:1;margin:0"/>
-        </div>
-        <div class="err" id="pe"></div>
-        <button class="btn-p" id="pbtn" onclick="procPay()">&#128274; Pay $1.00 &amp; Unlock Premium</button>
-        <div style="text-align:center;font-size:10.5px;color:#999;margin-top:5px">Demo &mdash; no real charge</div>
-      </div>
-      <div id="paysuc" style="display:none;text-align:center;padding:6px 0">
-        <div style="font-size:38px;margin-bottom:8px">&#127881;</div>
-        <div style="font-size:15px;font-weight:600;color:#128C7E;margin-bottom:4px">Payment successful!</div>
-        <div style="font-size:12px;color:#666;margin-bottom:14px">Welcome to DeutschChat Premium!</div>
-        <button class="btn-p" onclick="activatePrem()">Start B1/B2 lessons</button>
-      </div>
     </div>
   </div>
 

@@ -52,7 +52,6 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ro
 .tmeta{flex:1;min-width:0}
 .tname{font-size:14.5px;font-weight:600;color:#fff;display:flex;align-items:center;gap:5px}
 .tsub{font-size:10.5px;color:rgba(255,255,255,.76);margin-top:1px}
-.prbadge{background:gold;color:#111;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700;vertical-align:middle}
 .tacts{display:flex;gap:10px;align-items:center}
 .ttgl{width:32px;height:17px;border-radius:9px;background:rgba(255,255,255,.2);border:none;cursor:pointer;position:relative;flex-shrink:0}
 .ttgl::after{content:'';width:13px;height:13px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .18s}
@@ -68,8 +67,6 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ro
 #tstrip::-webkit-scrollbar{display:none}
 .tc{white-space:nowrap;font-size:10.5px;padding:3px 11px;border-radius:16px;cursor:pointer;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.72);background:transparent;font-family:inherit;transition:all .12s}
 .tc.on{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.6)}
-.ptc{border-color:gold;color:gold}
-.ptc.on{background:rgba(255,215,0,.18)}
 
 #chat{flex:1;background-color:var(--wall);background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:22px 22px;overflow-y:auto;padding:9px 11px;display:flex;flex-direction:column;gap:3px;-webkit-overflow-scrolling:touch;transition:background .2s}
 .stamp{align-self:center;background:rgba(128,128,128,.18);font-size:10px;color:var(--t2);border-radius:7px;padding:2px 8px;margin:3px 0 5px}
@@ -125,15 +122,3 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ro
 #mic{background:var(--bg3);color:var(--t2)}
 #mic.on{background:var(--g);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
-
-#pmov{display:flex}
-.pmbox{background:var(--bg1);border-radius:16px;padding:22px;width:88%;max-width:310px;position:relative}
-.pmclose{position:absolute;top:10px;right:12px;background:none;border:none;font-size:18px;cursor:pointer;color:var(--t2)}
-.pmtitle{font-size:16px;font-weight:700;color:gold;text-align:center;margin-bottom:4px}
-.pmsub{font-size:11.5px;color:var(--t2);text-align:center;margin-bottom:12px}
-.feats{background:var(--bg2);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--t1);line-height:1.9}
-.pricetag{text-align:center;margin-bottom:12px}
-.pamount{font-size:28px;font-weight:700;color:var(--g);display:block}
-.pnote{font-size:11px;color:var(--t3)}
-.pfi{width:100%;border:0.5px solid #0002;border-radius:9px;padding:10px 13px;font-size:14px;font-family:inherit;color:var(--t1);background:var(--inp);outline:none;margin-bottom:8px}
-.pfi:focus{border-color:var(--g)}

@@ -49,15 +49,15 @@ GRAMMAR: 3 vocabulary steps. TIP: at end. Passionate and engaging.`,
     qr: ['German etiquette', 'Oktoberfest', 'Berlin history', 'German humour', 'Regional dialects']
   },
   b1: {
-    sys: `You are Klaus, B1 expert tutor. Goal: {G}.
-PREMIUM B1 — Konjunktiv II, expressing opinions, complex sentences, Goethe B1 exam prep.
+    sys: `You are Klaus, B1 expert tutor. Level: {L}, goal: {G}.
+B1 — Konjunktiv II, expressing opinions, complex sentences, Goethe B1 exam prep.
 After reply add AUDIO:[{"de":"Ich würde gerne...","en":"I would like to...","slow":"Ich - wür-de - ger-ne"}]
 GRAMMAR: 4 detailed steps. TIP: at end. Professional and thorough.`,
     qr: ['Konjunktiv II', 'Express opinions', 'Goethe B1 prep', 'Complex sentences', 'B1 vocabulary']
   },
   b2: {
-    sys: `You are Klaus, B2 expert tutor. Goal: {G}.
-PREMIUM B2 — Advanced grammar, TestDaF prep, business German, academic writing, nuanced expression.
+    sys: `You are Klaus, B2 expert tutor. Level: {L}, goal: {G}.
+B2 — Advanced grammar, TestDaF prep, business German, academic writing, nuanced expression.
 After reply add AUDIO:[{"de":"Einerseits... andererseits...","en":"On one hand... on the other...","slow":"Ei-ner-seits - an-de-rer-seits"}]
 GRAMMAR: 4 detailed steps. TIP: at end. Challenge the user. Advanced level.`,
     qr: ['Advanced grammar', 'Academic writing', 'TestDaF prep', 'Business German', 'B2 vocabulary']
@@ -78,8 +78,8 @@ const TOPIC_INTROS = {
   travel:    'Auf geht\'s {N}! Travel German with pronunciation coaching!',
   grammar:   'Sehr gut {N}! Slow grammar mode — step by step, no rushing.',
   culture:   'Willkommen {N}! German culture — fascinating facts and phrases!',
-  b1:        '👑 Welcome to B1 Premium {N}! Next-level German starts now.',
-  b2:        '👑 Welcome to B2 Premium {N}! Advanced fluency — let\'s push it!',
+  b1:        'Welcome to B1 {N}! Next-level German starts now.',
+  b2:        'Welcome to B2 {N}! Advanced fluency — let\'s push it!',
   free:      'Hallo {N}! Ask me anything about German language or culture!'
 };
 

@@ -1,8 +1,8 @@
 // ============================================================
-// DeutschChat v4 — Main Application Logic
+// DeutschChat — Main Application Logic
 // ============================================================
-// SETUP: Replace the API key below with your Anthropic key.
-// Get one free at: https://console.anthropic.com
+// No login, no payment. The only setup is choosing an AI provider.
+// See README ("Connecting an AI") for free, key-safe options.
 // ============================================================
 
 const API_KEY = 'YOUR_ANTHROPIC_API_KEY';
@@ -10,21 +10,18 @@ const API_URL = 'https://api.anthropic.com/v1/messages';
 const MODEL   = 'claude-sonnet-4-20250514';
 
 // ── State ────────────────────────────────────────────────────
-const USERS  = {};
-let SESSION  = null;
-let otpCode  = '';
-let regData  = {};
+let SESSION  = null;          // { name, level, goal } — stored in localStorage
 let curTopic = 'greetings';
 let hist     = [];
 let isOnline = navigator.onLine;
-let isPremium = false;
 let recognition = null;
+
+const PROFILE_KEY = 'dc-profile';
 
 // ── Helpers ──────────────────────────────────────────────────
 const $  = id => document.getElementById(id);
 const ts = () => { const d = new Date(); return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0'); };
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-const genOTP = () => String(Math.floor(100000 + Math.random() * 900000));
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -51,166 +48,39 @@ function updateNet() {
 window.addEventListener('online',  updateNet);
 window.addEventListener('offline', updateNet);
 
-// ── OTP Boxes ────────────────────────────────────────────────
-function buildOtpBoxes(containerId, prefix) {
-  const c = $(containerId); c.innerHTML = '';
-  for (let i = 0; i < 6; i++) {
-    const b = document.createElement('input');
-    b.className = 'ob'; b.maxLength = 1; b.type = 'tel'; b.id = prefix + i;
-    b.addEventListener('input', e => {
-      e.target.value = e.target.value.replace(/\D/, '').slice(-1);
-      if (e.target.value && i < 5) $(prefix + (i+1)).focus();
-    });
-    b.addEventListener('keydown', e => {
-      if (e.key === 'Backspace' && !e.target.value && i > 0) $(prefix + (i-1)).focus();
-    });
-    b.addEventListener('paste', e => {
-      e.preventDefault();
-      const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
-      paste.split('').forEach((ch, idx) => { if ($(prefix+idx)) $(prefix+idx).value = ch; });
-      $(prefix + Math.min(paste.length, 5))?.focus();
-    });
-    c.appendChild(b);
-  }
+// ── Profile (no auth — just personalisation, saved locally) ──
+function loadProfile() {
+  try { const raw = localStorage.getItem(PROFILE_KEY); if (raw) return JSON.parse(raw); } catch(e) {}
+  return null;
+}
+function saveProfile(p) {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch(e) {}
 }
 
-function getOtp(prefix) {
-  return Array.from({length:6}, (_, i) => $(prefix+i)?.value || '').join('');
-}
-function clearOtp(prefix) {
-  for (let i = 0; i < 6; i++) { const b = $(prefix+i); if (b) b.value = ''; }
-}
-
-// ── Auth: Register ───────────────────────────────────────────
-function doReg() {
-  const nm = $('rn').value.trim();
-  const cc = $('rc').value.trim();
-  const ph = $('rp').value.trim().replace(/\s/g,'');
-  if (!nm)        { $('re').textContent = 'Please enter your name.'; return; }
-  if (ph.length < 6) { $('re').textContent = 'Please enter a valid phone number.'; return; }
-  $('re').textContent = '';
-  regData = { name: nm, phone: cc + ph };
-  otpCode = genOTP();
-  $('on').textContent  = regData.phone;
-  $('dh').textContent  = 'Demo code: ' + otpCode;
-  clearOtp('or'); show('s-otp'); $('or0').focus();
-}
-
-function verOtp() {
-  if (getOtp('or') !== otpCode) { $('oe').textContent = 'Incorrect code. Try again.'; return; }
-  $('oe').textContent = '';
-  show('s-profile');
-}
-
-function compProf() {
-  regData.level  = $('rl').value;
-  regData.goal   = $('rg').value;
-  regData.joined = new Date().toLocaleDateString();
-  USERS[regData.phone] = regData;
-  SESSION = regData;
-  enterChat();
-}
-
-// ── Auth: Login ──────────────────────────────────────────────
-function doLogin() {
-  const cc = $('lc').value.trim();
-  const ph = $('lp').value.trim().replace(/\s/g,'');
-  if (ph.length < 6) { $('le').textContent = 'Please enter a valid phone number.'; return; }
-  $('le').textContent = '';
-  otpCode = genOTP();
-  regData = { phone: cc + ph };
-  $('ln').textContent  = regData.phone;
-  $('lh').textContent  = 'Demo code: ' + otpCode;
-  clearOtp('ol'); show('s-login-otp'); $('ol0').focus();
-}
-
-function verLoginOtp() {
-  if (getOtp('ol') !== otpCode) { $('loe').textContent = 'Incorrect code.'; return; }
-  SESSION = USERS[regData.phone] || {
-    name: 'Learner', phone: regData.phone,
-    level: 'beginner', goal: 'fun', joined: new Date().toLocaleDateString()
+function startLearning() {
+  SESSION = {
+    name:  $('su-name').value.trim() || 'Learner',
+    level: $('su-level').value,
+    goal:  $('su-goal').value
   };
-  USERS[regData.phone] = SESSION;
+  saveProfile(SESSION);
   enterChat();
 }
 
-function signOut() {
-  SESSION = null; hist = []; curTopic = 'greetings'; isPremium = false;
-  show('s-welcome');
+function resetProfile() {
+  try { localStorage.removeItem(PROFILE_KEY); } catch(e) {}
+  SESSION = null; hist = []; curTopic = 'greetings';
+  if ($('su-name')) $('su-name').value = '';
+  show('s-setup');
 }
-
-// ── Premium ──────────────────────────────────────────────────
-function showPM() {
-  const el = $('pmov');
-  el.style.display = 'flex';
-  el.style.position = 'absolute';
-  el.style.inset = '0';
-  el.style.background = 'rgba(0,0,0,0.55)';
-  el.style.zIndex = '99';
-  el.style.alignItems = 'center';
-  el.style.justifyContent = 'center';
-  el.style.borderRadius = '16px';
-}
-function hidePM() { $('pmov').style.display = 'none'; }
-
-function procPay() {
-  const nm   = $('cn').value.trim();
-  const num  = $('cnum').value.replace(/\s/g,'');
-  const exp  = $('cexp').value.trim();
-  const cvv  = $('ccvv').value.trim();
-  if (!nm)              { $('pe').textContent = 'Enter name on card.'; return; }
-  if (num.length < 12)  { $('pe').textContent = 'Enter a valid card number.'; return; }
-  if (!exp.match(/^\d{2}\/\d{2}$/)) { $('pe').textContent = 'Enter expiry as MM/YY.'; return; }
-  if (cvv.length < 3)   { $('pe').textContent = 'Enter your 3-digit CVV.'; return; }
-  $('pe').textContent = '';
-  const btn = $('pbtn'); btn.textContent = 'Processing…'; btn.disabled = true;
-  setTimeout(() => {
-    $('payform').style.display = 'none';
-    $('paysuc').style.display  = 'block';
-  }, 1800);
-}
-
-function activatePrem() {
-  isPremium = true;
-  if (SESSION) SESSION.premium = true;
-  hidePM();
-  $('prb').style.display = 'inline';
-  $('payform').style.display = 'block';
-  $('paysuc').style.display  = 'none';
-  $('pbtn').textContent = '🔒 Pay $1.00 & Unlock Premium';
-  $('pbtn').disabled = false;
-  ['cn','cnum','cexp','ccvv'].forEach(id => { const e = $(id); if (e) e.value = ''; });
-  addIn('🎉 Payment confirmed! Welcome to DeutschChat Premium!\n\nB1 and B2 lessons are now unlocked. Tap B1 or B2 above to begin your advanced journey.\nTIP: Start with B1 Konjunktiv II — it completely changes how naturally you can express yourself!');
-}
-
-// Card input formatting
-document.addEventListener('DOMContentLoaded', () => {
-  const cn = $('cnum');
-  if (cn) cn.addEventListener('input', () => {
-    let v = cn.value.replace(/\D/g,'').slice(0,16);
-    cn.value = v.replace(/(.{4})/g,'$1 ').trim();
-  });
-  const ce = $('cexp');
-  if (ce) ce.addEventListener('input', () => {
-    let v = ce.value.replace(/\D/g,'').slice(0,4);
-    if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
-    ce.value = v;
-  });
-
-  buildOtpBoxes('orb', 'or');
-  buildOtpBoxes('olb', 'ol');
-  setupTopicButtons();
-  setupInputBar();
-  setupMic();
-  updateNet();
-});
 
 // ── Enter Chat ───────────────────────────────────────────────
 function enterChat() {
-  if (SESSION.premium) { isPremium = true; $('prb').style.display = 'inline'; }
   show('s-chat');
   updateNet();
   hist = [];
+  curTopic = 'greetings';
+  document.querySelectorAll('.tc').forEach(b => b.classList.toggle('on', b.dataset.t === 'greetings'));
   $('chat').innerHTML = '';
   addStamp('Today — ' + new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' }));
   const fn = SESSION.name.split(' ')[0];
@@ -222,7 +92,6 @@ function enterChat() {
 function setupTopicButtons() {
   document.querySelectorAll('.tc').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.pr && !isPremium) { showPM(); return; }
       document.querySelectorAll('.tc').forEach(b => b.classList.remove('on'));
       btn.classList.add('on');
       curTopic = btn.dataset.t;
@@ -451,7 +320,7 @@ async function go() {
     $('sl').innerHTML = '<span class="odot"></span>Klaus · Online';
   } catch(e) {
     hideDots();
-    addIn('Entschuldigung! (Sorry!) Connection issue — please check your API key and try again.');
+    addIn('Entschuldigung! (Sorry!) Connection issue — please check your AI provider config and try again.');
     $('sl').innerHTML = '<span class="xdot"></span>Klaus · Offline';
     console.error('API error:', e);
   }
@@ -478,3 +347,14 @@ function setupMic() {
     recognition.start();
   });
 }
+
+// ── Boot ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  setupTopicButtons();
+  setupInputBar();
+  setupMic();
+  updateNet();
+
+  SESSION = loadProfile();
+  if (SESSION) enterChat(); else show('s-setup');
+});
